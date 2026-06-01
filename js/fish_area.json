@@ -1,0 +1,105 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "Marine Fish Landings Over Time (2018–2023)",
+    "subtitle": "Monthly national total in metric tonnes · shaded area encodes volume",
+    "fontSize": 14,
+    "subtitleFontSize": 11,
+    "subtitleColor": "#5a5a54",
+    "anchor": "start",
+    "font": "DM Sans",
+    "subtitleFont": "DM Sans",
+    "fontWeight": "bold",
+    "offset": 10
+  },
+  "width": "container",
+  "height": 280,
+  "data": {
+    "url": "data/fish_landings.csv",
+    "format": {
+      "type": "csv",
+      "parse": {
+        "date": "date",
+        "landings": "number"
+      }
+    }
+  },
+  "transform": [
+    { "filter": "datum.state == 'Malaysia'" },
+    {
+      "aggregate": [{ "op": "sum", "field": "landings", "as": "total_landing" }],
+      "groupby": ["date"]
+    }
+  ],
+  "layer": [
+    {
+      "mark": { "type": "area", "opacity": 0.2, "color": "#2d6a4f", "line": false },
+      "encoding": {
+        "x": {
+          "field": "date",
+          "type": "temporal",
+          "axis": { "title": "Date", "labelFont": "DM Sans", "labelFontSize": 10, "grid": false, "format": "%b %Y", "tickCount": 12 }
+        },
+        "y": {
+          "field": "total_landing",
+          "type": "quantitative",
+          "axis": {
+            "title": "Landings (tonnes)",
+            "titleFont": "DM Sans",
+            "labelFont": "DM Sans",
+            "labelFontSize": 10,
+            "titleFontSize": 11,
+            "grid": true,
+            "gridColor": "#f0ede8",
+            "format": ".2s"
+          }
+        }
+      }
+    },
+    {
+      "mark": { "type": "line", "strokeWidth": 2, "color": "#2d6a4f" },
+      "encoding": {
+        "x": { "field": "date", "type": "temporal" },
+        "y": { "field": "total_landing", "type": "quantitative" }
+      }
+    },
+    {
+      "mark": {
+        "type": "circle",
+        "size": 120,
+        "opacity": 0
+      },
+      "encoding": {
+        "x": {
+          "field": "date",
+          "type": "temporal"
+        },
+        "y": {
+          "field": "total_landing",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "date",
+            "title": "Month",
+            "type": "temporal",
+            "format": "%B %Y"
+          },
+          {
+            "field": "total_landing",
+            "title": "Landings (tonnes)",
+            "type": "quantitative",
+            "format": ",.0f"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "background": "#ffffff",
+    "font": "DM Sans"
+  }
+}

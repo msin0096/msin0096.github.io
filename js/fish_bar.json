@@ -1,0 +1,70 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "Annual Fish Landings by State (2023)",
+    "subtitle": "Total metric tonnes landed per state · excludes KL and Putrajaya (no coastline)",
+    "fontSize": 14,
+    "subtitleFontSize": 11,
+    "subtitleColor": "#5a5a54",
+    "anchor": "start",
+    "font": "DM Sans",
+    "subtitleFont": "DM Sans",
+    "fontWeight": "bold",
+    "offset": 10
+  },
+  "width": "container",
+  "height": 280,
+  "data": {
+    "url": "data/fish_landings.csv",
+    "format": {
+      "type": "csv",
+      "parse": {
+        "date": "date",
+        "landings": "number"
+      }
+    }
+  },
+  "transform": [
+    {
+      "filter": "datum.state != 'Malaysia' && datum.state != 'All States' && year(datum.date) == 2023"
+    },
+    {
+      "aggregate": [{ "op": "sum", "field": "landings", "as": "annual_landing" }],
+      "groupby": ["state"]
+    }
+  ],
+  "mark": { "type": "bar", "cornerRadiusTopLeft": 2, "cornerRadiusTopRight": 2, "color": "#40916c" },
+  "encoding": {
+    "x": {
+      "field": "annual_landing",
+      "type": "quantitative",
+      "axis": {
+        "title": "Landings (tonnes)",
+        "titleFont": "DM Sans",
+        "labelFont": "DM Sans",
+        "labelFontSize": 10,
+        "titleFontSize": 11,
+        "grid": true,
+        "gridColor": "#f0ede8",
+        "format": ".2s"
+      }
+    },
+    "y": {
+      "field": "state",
+      "type": "nominal",
+      "sort": { "field": "annual_landing", "order": "descending" },
+      "axis": { "title": "State", "labelFont": "DM Sans", "labelFontSize": 10, "grid": false }
+    },
+    "color": {
+      "field": "annual_landing",
+      "type": "quantitative",
+      "scale": { "scheme": "greens" },
+      "legend": null
+    },
+    "tooltip": [
+      { "field": "state", "title": "State", "type": "nominal" },
+      { "field": "annual_landing", "title": "Landings (tonnes)", "type": "quantitative", "format": ",.0f" }
+    ]
+  },
+  "config": { "view": { "stroke": null }, "background": "#ffffff", "font": "DM Sans" }
+}

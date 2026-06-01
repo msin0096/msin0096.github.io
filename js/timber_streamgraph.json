@@ -1,0 +1,84 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "Evolution of Malaysia's Timber Product Mix (2000–2019)",
+    "subtitle": "Streamgraph of annual production volumes by product type across states · Excludes national totals",
+    "fontSize": 14,
+    "subtitleFontSize": 11,
+    "subtitleColor": "#5a5a54",
+    "anchor": "start",
+    "font": "DM Sans",
+    "subtitleFont": "DM Sans",
+    "fontWeight": "bold",
+    "offset": 10
+  },
+  "width": "container",
+  "height": 320,
+  "data": {
+    "url": "data/timber_products.csv",
+    "format": {
+      "type": "csv",
+      "parse": {
+        "date": "date",
+        "production": "number"
+      }
+    }
+  },
+  "transform": [
+    {
+      "filter": "datum.state != 'Malaysia' && datum.production > 0"
+    },
+    {
+      "aggregate": [{ "op": "sum", "field": "production", "as": "total_production" }],
+      "groupby": ["date", "product"]
+    }
+  ],
+  "mark": {
+    "type": "area",
+    "interpolate": "monotone",
+    "line": {
+      "color": "#ffffff",
+      "strokeWidth": 0.5
+    }
+  },
+  "encoding": {
+    "x": {
+      "field": "date",
+      "type": "temporal",
+      "axis": {
+        "title": null,
+        "labelFont": "DM Sans",
+        "labelFontSize": 10,
+        "grid": false,
+        "format": "%Y"
+      }
+    },
+    "y": {
+      "field": "total_production",
+      "type": "quantitative",
+      "stack": "center",
+      "axis": null
+    },
+    "color": {
+      "field": "product",
+      "type": "nominal",
+      "scale": {
+        "domain": ["logs", "sawn_timber", "plywood", "veneer", "moulding", "blockboard"],
+        "range": ["#1b4332", "#40916c", "#95d5b2", "#ffb703", "#fb8500", "#6c584c"]
+      },
+      "legend": {
+        "title": "Product Type",
+        "titleFont": "DM Sans",
+        "labelFont": "DM Sans",
+        "labelFontSize": 10,
+        "titleFontSize": 11,
+        "orient": "right"
+      }
+    },
+    "tooltip": [
+      { "field": "date", "type": "temporal", "title": "Year", "format": "%Y" },
+      { "field": "product", "type": "nominal", "title": "Product" },
+      { "field": "total_production", "type": "quantitative", "title": "Total Production (m³ / tonnes)", "format": ",.0f" }
+    ]
+  }
+}
